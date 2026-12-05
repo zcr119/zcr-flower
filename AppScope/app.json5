@@ -1,7 +1,7 @@
 {
   "app": {
     "bundleName": "com.smartgreenhouse.lab",
-    "vendor": "SmartGreenhouse",
+    "vendor": "张晨蕊",
     "versionCode": 1000000,
     "versionName": "1.0.0",
     "icon": "$media:app_icon",

@@ -9,3 +9,11 @@
 *.hap
 *.hsp
 .DS_Store
+
+# 课程文档仅保留本地，不上传 GitHub
+/README.md
+/REQUIREMENTS.md
+/ARCHITECTURE.md
+/TEST_PLAN.md
+/PROJECT_PROGRESS.md
+/CHANGELOG.md
