@@ -1,0 +1,15 @@
+{
+  "src": [
+    "pages/Index",
+    "pages/PlantDetailPage",
+    "pages/PlantEditPage",
+    "pages/DeviceDetailPage",
+    "pages/AutomationPage",
+    "pages/RuleEditPage",
+    "pages/IrrigationPage",
+    "pages/GrowthLabPage",
+    "pages/StatisticsPage",
+    "pages/SettingsPage",
+    "pages/DigitalTwinPage"
+  ]
+}

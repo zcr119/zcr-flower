@@ -1,0 +1,30 @@
+export class Theme {
+  static readonly primary: string = '#1B5E20';
+  static readonly primaryMid: string = '#2E7D32';
+  static readonly primaryDeep: string = '#103617';
+  static readonly primaryGlow: string = '#66BB6A';
+  static readonly green: string = '#43A047';
+  static readonly greenSoft: string = '#E8F5E9';
+  static readonly mint: string = '#F1F8F2';
+  static readonly surface: string = '#FBFDFB';
+  static readonly surfaceAlt: string = '#F6FAF6';
+  static readonly bg: string = '#F4F8F4';
+  static readonly card: string = '#FFFFFF';
+  static readonly text: string = '#1E2A22';
+  static readonly textSecondary: string = '#6C7A70';
+  static readonly textLight: string = '#9AA79D';
+  static readonly border: string = '#E6EEE7';
+  static readonly borderSoft: string = '#EFF5F0';
+  static readonly blue: string = '#1976D2';
+  static readonly blueSoft: string = '#E3F2FD';
+  static readonly warning: string = '#EF6C00';
+  static readonly warningSoft: string = '#FFF3E0';
+  static readonly danger: string = '#C62828';
+  static readonly dangerSoft: string = '#FFEBEE';
+  static readonly success: string = '#2E7D32';
+  static readonly successSoft: string = '#E8F5E9';
+  static readonly purple: string = '#6A1B9A';
+  static readonly purpleSoft: string = '#F3E5F5';
+  static readonly teal: string = '#00897B';
+  static readonly tealSoft: string = '#E0F2F1';
+}

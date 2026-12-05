@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "智能温室实验室主模块"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "智能温室实验室"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "智能温室实验室"
+    }
+  ]
+}
