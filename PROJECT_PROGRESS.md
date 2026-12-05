@@ -80,7 +80,7 @@
 - `TEST_PLAN.md`：构建记录、17 项自检、P0/P1 用例、边界、回归流程、追踪矩阵。
 - `PROJECT_PROGRESS.md`：本文件。
 - `CHANGELOG.md`：版本变更记录。
-- `docs/screenshots/`：10 张模拟器实际运行截图；`docs/demo/demo.mp4`：约 19 秒实际运行录屏。
+- `docs/screenshots/`：10 张模拟器实际运行截图；`docs/demo/demo.mp4`：约 2 分钟实际运行录屏（354 帧）。
 
 ## 3. 构建里程碑
 
@@ -155,7 +155,7 @@
 | P0 | 补齐 P0/P1 未测用例 | 按 `TEST_PLAN.md` 执行自动化、植物、自动灌溉、故障检修等链路 |
 | P0 | 配置签名并安装真机 | DevEco `Project Structure > Signing Configs`，验证真机布局与性能 |
 | P1 | 长时间稳定性测试 | 120× 连续运行 10 分钟以上，观察内存与卡顿 |
-| 已完成 | 运行截图与录屏 | `docs/screenshots` 10 张、`docs/demo/demo.mp4` 约 19 秒 |
+| 已完成 | 运行截图与录屏 | `docs/screenshots` 10 张、`docs/demo/demo.mp4` 约 2 分钟 |
 | 已完成 | GitHub 上传 | 代码与文档已推送至 `https://github.com/zcr119/zcr-flower`（main 分支） |
 | 已完成 | 姓名/学号 | 张晨蕊，202403136 |
 
@@ -430,7 +430,7 @@
 | 文档 | `REQUIREMENTS.md` | 升级为《软件需求说明书》，新增整体架构、模块接口、数据结构、存储方式、成员分工 |
 | 文档 | `README.md` | 新增「运行截图与演示录屏」章节；更新构建哈希、文件行数与持久化验证记录 |
 | 截图 | `docs/screenshots/` | 10 张模拟器实际运行截图：总览、环境、植物、设备、数字孪生、自动化、灌溉、统计、设置、关于 |
-| 录屏 | `docs/demo/demo.mp4` | 约 19 秒实际运行录屏，720×1554，114 帧，覆盖 6 个主要页面 |
+| 录屏 | `docs/demo/demo.mp4` | 约 2 分钟实际运行录屏，720×1554，354 帧，覆盖 10 个页面与自检操作 |
 | 源码 | `AppScope/app.json5`、`entry/oh-package.json5`、`SettingsPage.ets` | 补回作者信息（张晨蕊 / 202403136），使源码、截图与文档一致 |
 
 ### 13.2 构建与验证
@@ -441,7 +441,7 @@
 | 产物 | `build-output/entry-default-unsigned-v2-stage3-author.hap`，2,223,318 字节 |
 | SHA-256 | `9f3b14cae740cc17ca3f684ad9dc70214107742b7cd6b894d02c4234c2fb554b` |
 | 安装验证 | `hdc install -r` 安装成功，应用启动正常，「关于应用」显示作者信息 |
-| 录屏验证 | 114 帧、720×1554、6 fps，实际操作为总览 → 数字孪生 → 自动化 → 灌溉 → 统计 → 设置/关于 |
+| 录屏验证 | 354 帧、720×1554、2.95 fps，约 2 分钟；实际操作为总览 → 环境 → 植物 → 设备 → 数字孪生 → 自动化 → 灌溉 → 生长实验室 → 统计 → 设置/自检/关于 |
 | 持久化验证 | 强制停止并重启后水量等资源数据恢复 |
 
 ### 13.3 仍待补充
