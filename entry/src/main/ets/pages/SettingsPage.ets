@@ -434,7 +434,6 @@ struct SettingsPage {
                 Text('智能温室实验室').fontSize(15).fontWeight(FontWeight.Bold).fontColor(Theme.text)
                 Text('Smart Greenhouse Laboratory').fontSize(9).fontColor(Theme.textSecondary)
                 Text('植物生长与自动化控制系统 · v1.0.0').fontSize(9).fontColor(Theme.textSecondary)
-                Text('作者：张晨蕊 · 学号：202403136').fontSize(9).fontColor(Theme.textSecondary)
               }
               .layoutWeight(1)
               .alignItems(HorizontalAlign.Start)
