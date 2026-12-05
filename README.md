@@ -56,7 +56,8 @@
 ├── build-output/
 │   ├── entry-default-unsigned.hap             # v1 已验证产物（未签名）
 │   ├── entry-default-unsigned-v2-stage2.hap   # 第二版阶段 2 产物（未签名）
-│   └── entry-default-unsigned-v2-stage3.hap   # 第二版阶段 3 产物（未签名）
+│   ├── entry-default-unsigned-v2-stage3.hap   # 第二版阶段 3 产物（未签名）
+│   └── entry-default-unsigned-v2-stage3-author.hap # 课程交付重建（含作者信息，未签名）
 ├── docs/
 │   ├── screenshots/                           # 实际运行截图（10 张）
 │   └── demo/demo.mp4                          # 实际运行录屏
@@ -123,7 +124,7 @@ Set-Location "D:\SmartGreenhouseLab"
 entry/build/default/outputs/default/entry-default-unsigned.hap
 ```
 
-本次交付保留三份产物：v1 的 `build-output/entry-default-unsigned.hap`、阶段 2 的 `build-output/entry-default-unsigned-v2-stage2.hap`，以及阶段 3 的 `build-output/entry-default-unsigned-v2-stage3.hap`。由于未配置 `signingConfig`，构建日志会提示 `No signingConfig found for product default`。未签名产物均已在本地 HarmonyOS 模拟器上通过 `hdc install` 安装验证；安装到真机仍需在 DevEco Studio 配置签名后重新构建。
+本次交付保留四份产物：v1 的 `build-output/entry-default-unsigned.hap`、阶段 2 的 `build-output/entry-default-unsigned-v2-stage2.hap`、阶段 3 的 `build-output/entry-default-unsigned-v2-stage3.hap`，以及课程交付重建的 `build-output/entry-default-unsigned-v2-stage3-author.hap`。由于未配置 `signingConfig`，构建日志会提示 `No signingConfig found for product default`。未签名产物均已在本地 HarmonyOS 模拟器上通过 `hdc install` 安装验证；安装到真机仍需在 DevEco Studio 配置签名后重新构建。
 
 ## 五、数据与持久化
 
