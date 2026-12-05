@@ -57,6 +57,9 @@
 │   ├── entry-default-unsigned.hap             # v1 已验证产物（未签名）
 │   ├── entry-default-unsigned-v2-stage2.hap   # 第二版阶段 2 产物（未签名）
 │   └── entry-default-unsigned-v2-stage3.hap   # 第二版阶段 3 产物（未签名）
+├── docs/
+│   ├── screenshots/                           # 实际运行截图（10 张）
+│   └── demo/demo.mp4                          # 实际运行录屏
 ├── README.md
 ├── REQUIREMENTS.md
 ├── ARCHITECTURE.md
@@ -142,26 +145,59 @@ entry/build/default/outputs/default/entry-default-unsigned.hap
 - 自动化规则仅在「自动模式 + 自动化总开关开启」时执行；同一设备同周期只执行优先级最高的一条规则；冷却期内不重复触发；传感器故障、设备故障、手动操作保护期内跳过；灌溉进行中不会被其他规则误关水泵。
 - UI 刷新使用 `ghVersion` 计数与 `ghSnapshot` 轻量状态视图：引擎每个 tick 更新快照，页面通过 `@StorageLink` 与带版本号的列表键实时刷新，不依赖页面级定时器。
 
-## 七、验证状态
+## 七、运行截图与演示录屏
 
-已在 ASCII 路径下完成真实编译与 HAP 打包。第二版阶段 3 最新构建结果：
+以下画面均来自 HarmonyOS 模拟器（API 17）实际运行；环境、设备、植物与统计数据由应用内仿真引擎生成并持久化。
+
+| 总览 | 环境监测 |
+| --- | --- |
+| <img src="docs/screenshots/01-dashboard.jpeg" width="320" /> | <img src="docs/screenshots/02-environment.jpeg" width="320" /> |
+
+| 植物管理 | 设备控制 |
+| --- | --- |
+| <img src="docs/screenshots/03-plants.jpeg" width="320" /> | <img src="docs/screenshots/04-devices.jpeg" width="320" /> |
+
+| 数字孪生温室 | 自动化控制 |
+| --- | --- |
+| <img src="docs/screenshots/05-digital-twin.jpeg" width="320" /> | <img src="docs/screenshots/06-automation.jpeg" width="320" /> |
+
+| 灌溉与营养 | 数据统计 |
+| --- | --- |
+| <img src="docs/screenshots/07-irrigation.jpeg" width="320" /> | <img src="docs/screenshots/08-statistics.jpeg" width="320" /> |
+
+| 系统设置 | 关于应用 |
+| --- | --- |
+| <img src="docs/screenshots/09-settings.jpeg" width="320" /> | <img src="docs/screenshots/10-about.jpeg" width="320" /> |
+
+### 7.1 实际运行录屏
+
+- [播放/下载演示录屏（MP4，约 19 秒，2.2 MB）](docs/demo/demo.mp4)
+- 录屏内容：总览 → 数字孪生温室 → 自动化控制 → 灌溉与营养 → 数据统计 → 系统设置与关于。
+- 录屏由模拟器实际运行逐帧采集并合成，未使用静态图片冒充运行过程。
+
+## 八、验证状态
+
+已在 ASCII 路径下完成真实编译与 HAP 打包。课程交付版本（含作者信息）最新构建结果：
 
 ```text
-BUILD SUCCESSFUL in 12 s 646 ms
+BUILD SUCCESSFUL in 16 s 197 ms
 ```
 
-- 49 个 ArkTS 源文件（11,089 行）全部通过 ArkTS 编译。
-- 阶段 3 HAP 2,222,328 字节（约 2.2 MB），包含 `module.json`、`resources.index`、`ets/modules.abc` 等 9 个文件。
-- 阶段 3 SHA-256：`81f7fd7af357f8183ebf5e48b6b816e47151ad833edaec1e5e4b8a6e24c6b7c1`。
+- 49 个 ArkTS 源文件（11,090 行）全部通过 ArkTS 编译。
+- 课程交付 HAP 2,223,318 字节（约 2.2 MB），包含 `module.json`、`resources.index`、`ets/modules.abc` 等 9 个文件。
+- 课程交付 SHA-256：`9f3b14cae740cc17ca3f684ad9dc70214107742b7cd6b894d02c4234c2fb554b`。
+- 阶段 3 原始 HAP `entry-default-unsigned-v2-stage3.hap` 保留，2,222,328 字节，SHA-256 `81f7fd7af357f8183ebf5e48b6b816e47151ad833edaec1e5e4b8a6e24c6b7c1`。
 - 唯一告警为未配置签名（`No signingConfig found for product default`）。
 - v1 与阶段 2 产物及哈希保留在 `build-output/` 与 `CHANGELOG.md` 中，未被覆盖。
 - 已在本地 HarmonyOS 模拟器（API 17，`127.0.0.1:5555`）完成运行验证：应用启动、5 个 Tab、自动化、灌溉、生长实验室、数据统计、系统设置页面均可进入；环境/植物/设备数据实时刷新；传感器故障模拟、手动开关设备、手动灌溉、统计曲线与摘要、重启后设置与数据保留、数据重置均正常。
 - 阶段 2 首页已验证与真实数据联动：补水 0→200 L 后资源保障 50%→100%、综合评分 83→85、待处理异常 2→1→0；环境、植物、设备、更多、灌溉、系统设置页面回归正常；系统设置页实际运行逻辑自检显示 17 / 17 项通过。
 - 阶段 3 数字孪生已验证：风机/补光灯/灌溉泵状态与场景同步；植物新增后 7 种/141 株、删除后恢复 6 种/140 株；植物健康变化、环境异常提示、设备故障标识与 6 类点击跳转均通过；反复进出页面无重复定时器或订阅。
 - 应用内逻辑自检已实际执行：**17 / 17 项全部通过**。
+- 重启持久化验证：强制停止并重新启动后，水量 99%（198.2 L）等资源数据恢复，证明 Preferences 持久化生效。
+- 运行截图与录屏已归档：`docs/screenshots` 10 张，`docs/demo/demo.mp4` 约 19 秒，覆盖总览、数字孪生、自动化、灌溉、统计与设置。
 - 尚未在真机验证；仍有部分边界用例待执行，详见 `TEST_PLAN.md`。
 
-## 八、已知限制
+## 九、已知限制
 
 1. **中文路径无法构建**：需复制到纯英文路径；项目源码本身不依赖路径。
 2. **HAP 未签名**：本地模拟器可通过 `hdc install` 安装，但安装真机需要开发者证书与 Profile。
@@ -171,9 +207,9 @@ BUILD SUCCESSFUL in 12 s 646 ms
 6. **本次交付止于阶段 3**：阶段 4 及后续按用户要求未实施；自动化升级、水肥一体化、生长仿真、灾害模拟与实验报告不在当前仓库范围内。
 7. **数字孪生为二维剖面场景**：按阶段要求优先保证稳定与数据联动，未使用三维模型或 3D 引擎。
 
-## 九、文档
+## 十、文档
 
-- [需求说明](REQUIREMENTS.md)
+- [软件需求说明书](REQUIREMENTS.md)
 - [架构设计](ARCHITECTURE.md)
 - [测试计划](TEST_PLAN.md)
 - [项目进度](PROJECT_PROGRESS.md)

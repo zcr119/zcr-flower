@@ -1,7 +1,8 @@
-# 需求说明
+# 软件需求说明书
 
 > 项目：智能温室实验室（Smart Greenhouse Laboratory）
 > 版本：v1.0.0 · 日期：2026-12-05
+> 仓库：https://github.com/zcr119/zcr-flower
 
 ## 1. 项目目标
 
@@ -28,7 +29,27 @@
 - 重启应用，确认植物、设备、规则、设置与历史记录仍然存在。
 - 在设置页运行逻辑自检，快速验证核心算法。
 
-## 3. 功能需求
+## 3. 整体架构
+
+应用采用四层架构，页面不直接访问数据库：
+
+| 层次 | 目录 | 职责 |
+| --- | --- | --- |
+| 表现层 | `pages/`、`components/` | 16 个页面与通用组件；通过 `@StorageLink('ghSnapshot')` / `ghVersion` 响应状态变化 |
+| 业务层 | `services/` | 统一仿真引擎、环境、设备、自动化、灌溉、植物、统计、持久化、启动与自检 |
+| 数据访问层 | `repositories/`、`database/` | 4 个仓库、建表与行映射；页面与业务层不直接写 SQL |
+| 存储层 | RelationalStore、Preferences | `smart_greenhouse.db` 8 张表；`greenhouse_settings` 轻量设置 |
+| 模型层 | `models/` | 实体接口、枚举、植物库、默认种子与纯函数工具，被各层共享 |
+
+关键设计：
+
+- 全局只有一个 `SimulationEngine` 定时器（2 秒 tick），页面不创建业务定时器。
+- `GreenhouseStore` 是共享状态单例，所有页面读取同一份快照，避免数据分叉。
+- 首页、数字孪生、统计等页面只消费快照与真实服务结果，不使用静态假数据。
+
+更完整的分层图、启动流程、仿真算法与数据表说明见 `ARCHITECTURE.md`。
+
+## 4. 功能模块
 
 ### FR-01 总览
 
@@ -104,9 +125,69 @@
 - 默认环境目标设置。
 - 逻辑自检：运行纯逻辑测试并展示每项结果。
 - 数据重置：二次确认后清空数据库与 Preferences，恢复示例数据。
-- 展示应用版本与数据说明。
+- 展示应用版本、作者信息与数据说明。
 
-## 4. 运行模式
+## 5. 模块接口
+
+页面只调用业务服务与 `GreenhouseStore`；业务服务通过仓库访问数据库。主要接口如下（均为静态方法或单例方法）：
+
+| 模块 | 主要接口 | 职责 |
+| --- | --- | --- |
+| 启动与种子 | `AppBootstrap.init(context)`、`reloadFromDatabase()`、`resetData()`；`SeedData.seed()` | 初始化数据库、首次播种、加载状态、启动引擎、重置数据 |
+| 仿真引擎 | `SimulationEngine.getInstance()`、`start()`、`pause()`、`resume()`、`isRunning()` | 唯一 2 秒 tick；推进环境、设备、自动化、灌溉、植物与采样 |
+| 共享状态 | `GreenhouseStore.getInstance()`、`bump()`、`view()`、`findPlant()`、`findDevice()`、`findDeviceByType()`、`findRule()`、`runningPower()`、`totalEnergyKwh()` | 单例状态、快照刷新、实体查找与派生统计 |
+| 环境 | `EnvironmentService.update()`、`checkAnomalies()` | 环境演化、异常检测与告警 |
+| 设备 | `DeviceService.setOn()`、`toggleManual()`、`update()`、`simulateFault()`、`repair()`、`setPower()`、`runningPower()` | 设备开关、功率、能耗、健康损耗、故障与检修 |
+| 自动化 | `AutomationService.canRun()`、`cooldownElapsed()`、`evaluate()`、`saveRule()`、`removeRule()`、`setRuleEnabled()`、`setAutomationEnabled()` | 规则排序、条件判断、冷却、设备动作与规则维护 |
+| 灌溉 | `IrrigationService.canStartManual()`、`startManual()`、`stopManual()`、`update()`、`refillWater()`、`refillNutrient()`、`setAutoIrrigation()` | 手动/自动灌溉、资源消耗、补水与补营养液 |
+| 植物 | `PlantService.evaluateHealth()`、`growthIncrement()`、`environmentScore()`、`updateGrowth()`、`recordSnapshot()`、`addPlant()`、`updatePlant()`、`deletePlant()`、`care()`、`estimateDaysToMature()` | 健康评估、生长推进、快照、增删改与养护 |
+| 事件与审计 | `EventService.raise()`、`note()`、`resolve()`、`restoreActive()`、`unresolvedEvents()`；`AuditService.log()` | 告警去重/恢复、操作日志 |
+| 统计 | `StatisticsService.loadSeries()`、`countEvents()`、`loadIrrigation()`、`loadGrowth()`、`loadLogs()`、`seriesValues()`、`summarize()` | 历史查询、曲线取值、统计摘要 |
+| 持久化 | `PersistenceService.persistNow()`；`SettingsService.load()`、`markInitialized()`、`save()`、`reset()` | 周期落库、Preferences 读写与重置 |
+| 数据仓库 | `PlantRepository.save/saveAll/remove/loadAll`；`DeviceRepository.save/saveAll/loadAll`；`RuleRepository.save/saveAll/remove/loadAll`；`RecordRepository.insertEnvironment/loadEnvironment/insertGrowth/loadGrowth/insertIrrigation/loadIrrigation/insertEvent/resolveEvent/loadEvents/countEventsSince/insertLog/loadLogs` | 实体与记录 CRUD；SQL 仅存在于仓库与 `DatabaseHelper` |
+| 数据库 | `DatabaseHelper.init()`、`getStore()`、`clearAll()`；`SchemaMigrationService.migrate()` | 建库建表、清空数据、版本迁移与升级前备份 |
+
+## 6. 数据结构与存储方式
+
+### 6.1 核心数据结构
+
+| 结构 | 关键字段 | 用途 |
+| --- | --- | --- |
+| `Plant` | `id`、`name`、`speciesKey`、`category`、`icon`、`quantity`、`plantedAt`、`stage`、`stageIndex`、`progress`、`health`、`needs`、`lastWateredAt`、`lastFertilizedAt`、`lastPrunedAt`、`notes` | 植物档案、生长阶段、健康度与品种阈值 |
+| `Device` | `id`、`name`、`type`、`icon`、`isOn`、`state`、`power`、`health`、`fault`、`runMinutes`、`energyKwh`、`faultReason` | 8 类设备的开关、功率、能耗、健康与故障 |
+| `AutomationRule` | `id`、`name`、`enabled`、`metric`、`operator`、`threshold`、`deviceId`、`action`、`priority`、`cooldownMinutes`、`lastTriggeredAt`、`triggerCount` | 自动化规则、优先级、冷却与触发统计 |
+| `EnvironmentData` | `temperature`、`humidity`、`light`、`co2`、`soilMoisture`、`soilTemp`、`nutrientTemp`、`ph`、`timestamp` | 实时环境快照 |
+| 记录类 | `IrrigationRecord`、`GrowthRecord`、`EnvironmentRecord`、`SystemEvent`、`OperationLog` | 灌溉、生长、环境采样、告警与操作审计 |
+| 配置类 | `IrrigationConfig`、`ResourceState`、`ClimateTargets`、`SensorFaultState`、`EnvRanges` | 灌溉参数、水肥资源、环境目标、传感器故障与适宜区间 |
+
+### 6.2 关系型数据库
+
+数据库文件：`smart_greenhouse.db`，使用 HarmonyOS RelationalStore。
+
+| 表 | 主要字段 | 写入时机 |
+| --- | --- | --- |
+| `plants` | 植物档案、数量、阶段、健康度、品种阈值、养护时间 | 新增/编辑/删除、每 15 tick 批量保存、退出保存 |
+| `devices` | 设备类型、开关、状态、功率、健康度、故障、运行时长、能耗 | 手动操作、每个 tick 更新、批量保存 |
+| `automation_rules` | 规则条件、目标设备、动作、优先级、冷却、触发次数 | 新建/编辑/启停、规则触发后更新 |
+| `irrigation_records` | 植物、开始时间、时长、用水量、模式 | 每次实际灌溉结束 |
+| `growth_records` | 植物、阶段、健康度、进度、环境快照 | 每 30 tick 或阶段变化 |
+| `environment_history` | 温湿度、光照、CO₂、土壤湿度、土壤温度、采样时间 | 每 5 tick 采样 |
+| `system_events` | 事件键、名称、级别、描述、处理/恢复时间 | 告警产生与恢复 |
+| `operation_logs` | 分类、描述、时间 | 养护、故障、检修、重置等操作 |
+
+### 6.3 Preferences
+
+Preferences 文件：`greenhouse_settings`，保存温室名称、运行模式、自动化/通知开关、仿真速度、环境目标、灌溉配置、水量与营养液余量等 16 项轻量设置；启动时加载，修改后保存。
+
+### 6.4 持久化与恢复策略
+
+- 首次启动自动创建 8 张表，并写入 6 种植物、8 台设备、12 条自动化规则。
+- 常规运行每 15 tick 保存一次；切后台、窗口销毁、Ability 销毁时立即保存。
+- `SchemaMigrationService` 维护数据库版本，升级前将 v1 数据备份为 `smart_greenhouse_v1_backup.db`。
+- 重启后恢复植物、设备、规则、设置、环境历史、灌溉记录、生长快照与告警状态。
+- 设置页提供「重置全部数据」，清空 8 张表与 Preferences 后恢复示例数据。
+
+## 7. 运行模式
 
 | 模式 | 自动化规则 | 自动灌溉 | 手动设备控制 | 环境目标调整 | 用途 |
 | --- | --- | --- | --- | --- | --- |
@@ -114,7 +195,7 @@
 | 自动 | 执行 | 执行 | 允许（120 仿真分钟保护期） | 设置页可保存默认值 | 日常自动运行 |
 | 实验 | 不执行 | 不执行 | 允许 | 生长实验室可实时调整 | 对照实验 |
 
-## 5. 非功能需求
+## 8. 非功能需求
 
 ### NFR-01 架构分层
 
@@ -156,7 +237,7 @@
 - 危险操作（重置数据）二次确认。
 - 适配手机竖屏布局，页面可滚动。
 
-## 6. 验收标准
+## 9. 验收标准
 
 1. 应用可编译、可打包，ArkTS 无错误。
 2. 首次启动自动生成示例数据，首页正常展示。
@@ -170,8 +251,18 @@
 10. 修改设置并重启应用后设置保留；植物、设备、规则数据保留。
 11. 重置数据后恢复初始示例数据。
 12. 应用内逻辑自检全部通过（以真机/模拟器实际运行结果为准）。
+13. README 提供项目介绍、功能说明、运行截图、开发环境、运行方式与实际运行录屏。
 
-## 7. 范围外
+## 10. 成员分工
+
+| 成员 | 学号 | GitHub 账号 | 主要分工 |
+| --- | --- | --- | --- |
+| 张晨蕊 | 202403136 | `zcr119` | 需求分析、整体架构与数据模型、页面与自定义组件、统一仿真引擎、设备/自动化/灌溉/植物/统计服务、持久化、测试、六份课程文档与 GitHub 仓库维护 |
+
+- 当前仓库的提交记录均来自 `zcr119`（张晨蕊），提交说明按功能或文档分条描述。
+- 若课程分组包含其他成员，需由其他成员使用本人 GitHub 账号提交实际代码，并在此表补充姓名、学号、账号与分工；个人贡献以真实代码变更和 Commit 记录为准。
+
+## 11. 范围外
 
 - 真实硬件通信（MQTT、Modbus、串口、继电器）。
 - 用户账号、云同步、远程控制、多设备协同。
